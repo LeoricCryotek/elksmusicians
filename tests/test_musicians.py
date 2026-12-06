@@ -50,6 +50,13 @@ class TestMusicians(TransactionCase):
         self.assertEqual(a.musician_band_id, b.musician_band_id)
         self.assertEqual(len(a.musician_band_id.band_member_ids), 2)
 
+    def test_placeholder_subject_renamed(self):
+        lead = self._book(name="Musician Booking Request", musician_name="Joe", musician_phone="2085550909",
+                          band_name="The Clash")
+        self.assertEqual(lead.name, "The Clash – Musician Booking")
+        kept = self._book(name="NYE Gala", musician_name="Joe", musician_phone="2085550909")
+        self.assertEqual(kept.name, "NYE Gala")
+
     def test_solo_act_no_band(self):
         lead = self._book(musician_name="Solo Sam", musician_phone="2085550404")
         self.assertFalse(lead.musician_band_id)

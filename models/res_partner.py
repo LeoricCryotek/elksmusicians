@@ -19,25 +19,25 @@ def phone_key(number):
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
-    is_band = fields.Boolean("Is a Band", index=True)
-    is_musician = fields.Boolean("Is a Musician", index=True)
+    is_band = fields.Boolean("Musician Band (Is a Band)", index=True)
+    is_musician = fields.Boolean("Musician (Is a Musician)", index=True)
     phone_match_key = fields.Char(
-        "Phone Match Key", compute="_compute_phone_match_key", store=True, index=True,
+        "Musician Phone Match Key", compute="_compute_phone_match_key", store=True, index=True,
         help="Digits-only phone (last 10) used to match duplicate contacts.")
 
     band_member_ids = fields.Many2many(
         "res.partner", "elks_band_member_rel", "band_id", "member_id",
-        string="Band Members", domain=[("is_company", "=", False)])
+        string="Musician Band Members", domain=[("is_company", "=", False)])
     member_band_ids = fields.Many2many(
         "res.partner", "elks_band_member_rel", "member_id", "band_id",
-        string="Bands", domain=[("is_band", "=", True)])
+        string="Musician Bands", domain=[("is_band", "=", True)])
 
-    musician_booking_count = fields.Integer(compute="_compute_musician_bookings")
+    musician_booking_count = fields.Integer("Musician Rate Sheet Count", compute="_compute_musician_bookings")
     musician_tax_document_ids = fields.Many2many(
-        "ir.attachment", string="1099 / W-9 Documents",
+        "ir.attachment", string="Musician 1099 / W-9 Documents",
         compute="_compute_musician_bookings")
     same_phone_partner_ids = fields.Many2many(
-        "res.partner", string="Contacts With Same Phone",
+        "res.partner", string="Musician Same-Phone Contacts",
         compute="_compute_same_phone_partner_ids")
 
     @api.depends("phone")

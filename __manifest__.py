@@ -14,7 +14,7 @@ Lewiston Elks Lodge #896 — Musicians Rate Sheet
 * Holds 1099 / W-9 documents on the booking and rolls them up on the contacts.
 """,
     "category": "Sales/CRM",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "author": "Lewiston Elks Lodge #896",
     "license": "LGPL-3",
     "depends": ["crm", "mail", "contacts"],

@@ -17,15 +17,15 @@
                       invisible="not is_musician_booking">
                     <group string="Musician / Band">
                         <group>
-                            <field name="band_name" placeholder="Leave blank for a solo act"/>
-                            <field name="musician_name"/>
-                            <field name="musician_phone" widget="phone"/>
-                            <field name="musician_email" widget="email"/>
+                            <field string="Band Name" name="band_name" placeholder="Leave blank for a solo act"/>
+                            <field string="Name" name="musician_name"/>
+                            <field string="Phone" name="musician_phone" widget="phone"/>
+                            <field string="Email" name="musician_email" widget="email"/>
                         </group>
                         <group>
-                            <field name="musician_band_id" context="{'default_is_band': True, 'default_is_company': True}"/>
-                            <field name="musician_contact_id" context="{'default_is_musician': True}"/>
-                            <field name="musician_band_member_ids" widget="many2many_tags"
+                            <field string="Band" name="musician_band_id" context="{'default_is_band': True, 'default_is_company': True}"/>
+                            <field string="Musician" name="musician_contact_id" context="{'default_is_musician': True}"/>
+                            <field string="Band Roster" name="musician_band_member_ids" widget="many2many_tags"
                                    invisible="not musician_band_id" readonly="1"/>
                         </group>
                     </group>
@@ -44,23 +44,23 @@
                     </field>
                     <group>
                         <group string="Agreement">
-                            <field name="terms_agreed"/>
-                            <field name="w9_returned"/>
-                            <field name="musician_signature" widget="signature"/>
-                            <field name="musician_signed_date"/>
+                            <field string="Agreed to Terms" name="terms_agreed"/>
+                            <field string="W-9 Returned to Front Office" name="w9_returned"/>
+                            <field string="Signature" name="musician_signature" widget="signature"/>
+                            <field string="Date Signed" name="musician_signed_date"/>
                         </group>
                         <group string="Lodge Officer Verification">
-                            <field name="rate_type" widget="radio"/>
+                            <field string="Rate Being Paid" name="rate_type" widget="radio"/>
                             <field name="company_currency" invisible="1"/>
-                            <field name="specialty_amount"
+                            <field name="specialty_amount" string="Specialty Amount To Be Paid"
                                    invisible="rate_type not in ('special', 'specialty')"
                                    required="rate_type in ('special', 'specialty')"/>
-                            <field name="rate_amount"/>
-                            <field name="rate_total"/>
-                            <field name="officer_user_id"/>
-                            <field name="officer_name"/>
-                            <field name="officer_signature" widget="signature"/>
-                            <field name="officer_date"/>
+                            <field string="Rate per Performance" name="rate_amount"/>
+                            <field string="Total Owed" name="rate_total"/>
+                            <field string="Lodge Officer" name="officer_user_id"/>
+                            <field string="Officer Name" name="officer_name"/>
+                            <field string="Officer Signature" name="officer_signature" widget="signature"/>
+                            <field string="Date" name="officer_date"/>
                         </group>
                     </group>
                     <group string="Notes">
@@ -70,7 +70,7 @@
                     <group string="Documents">
                         <field name="tax_document_ids" widget="many2many_binary"
                                string="1099 / W-9"/>
-                        <field name="rate_sheet_attachment_id"/>
+                        <field string="Latest Printed Sheet" name="rate_sheet_attachment_id"/>
                     </group>
                 </page>
             </xpath>
@@ -83,16 +83,16 @@
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <list string="Musician Bookings">
-                <field name="first_performance_date"/>
-                <field name="band_name"/>
-                <field name="musician_name"/>
-                <field name="musician_phone"/>
-                <field name="performance_dates_text"/>
-                <field name="rate_type"/>
+                <field string="First Performance" name="first_performance_date"/>
+                <field string="Band" name="band_name"/>
+                <field string="Musician" name="musician_name"/>
+                <field string="Phone" name="musician_phone"/>
+                <field string="Dates" name="performance_dates_text"/>
+                <field string="Rate" name="rate_type"/>
                 <field name="company_currency" column_invisible="1"/>
-                <field name="rate_total" sum="Total"/>
-                <field name="terms_agreed"/>
-                <field name="w9_returned"/>
+                <field string="Total" name="rate_total" sum="Total"/>
+                <field string="Terms" name="terms_agreed"/>
+                <field string="W-9" name="w9_returned"/>
                 <field name="stage_id"/>
             </list>
         </field>

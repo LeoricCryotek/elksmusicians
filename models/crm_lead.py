@@ -9,6 +9,7 @@ RATE_TYPES = [
     ("special", "Special Event"),
     ("specialty", "Specialty (approved)"),
 ]
+PLACEHOLDER_SUBJECTS = {"", "musician booking request", "musician booking"}
 STANDARD_RATES = {"friday": 200.0, "weeknight": 150.0}
 
 # Fields that, when written, trigger contact matching/creation.
@@ -22,7 +23,7 @@ class CrmLead(models.Model):
     is_musician_booking = fields.Boolean("Musician Booking", index=True)
 
     # --- Musician / Band (as written on the sheet) -------------------------
-    band_name = fields.Char("Band Name")
+    band_name = fields.Char("Musician Band Name")
     musician_name = fields.Char("Musician Name")
     musician_phone = fields.Char("Musician Phone")
     musician_email = fields.Char("Musician Email")
@@ -30,50 +31,50 @@ class CrmLead(models.Model):
         "res.partner", "Musician Contact", index=True, tracking=True,
         domain=[("is_company", "=", False)])
     musician_band_id = fields.Many2one(
-        "res.partner", "Band Contact", index=True, tracking=True,
+        "res.partner", "Musician Band Contact", index=True, tracking=True,
         domain=[("is_band", "=", True)])
     musician_band_member_ids = fields.Many2many(
-        related="musician_band_id.band_member_ids", string="Band Roster")
+        related="musician_band_id.band_member_ids", string="Musician Band Roster")
 
     performance_ids = fields.One2many(
-        "elks.musician.performance", "lead_id", "Date(s) of Performance", copy=True)
-    performance_count = fields.Integer(compute="_compute_performance_count")
+        "elks.musician.performance", "lead_id", "Musician Performance Dates", copy=True)
+    performance_count = fields.Integer("Musician Performance Count", compute="_compute_performance_count")
     performance_dates_text = fields.Char(
-        "Performance Dates", compute="_compute_performance_summary", store=True)
+        "Musician Performance Dates (Summary)", compute="_compute_performance_summary", store=True)
     first_performance_date = fields.Date(
-        "First Performance", compute="_compute_performance_summary", store=True)
+        "Musician First Performance", compute="_compute_performance_summary", store=True)
 
-    terms_agreed = fields.Boolean("Read and Agreed to Terms", tracking=True)
-    w9_returned = fields.Boolean("W-9 Returned to Front Office", tracking=True)
+    terms_agreed = fields.Boolean("Musician Agreed to Terms", tracking=True)
+    w9_returned = fields.Boolean("Musician W-9 Returned", tracking=True)
     musician_signature = fields.Binary("Musician Signature", copy=False, attachment=True)
-    musician_signed_date = fields.Date("Date Signed", copy=False)
+    musician_signed_date = fields.Date("Musician Date Signed", copy=False)
 
     # --- Lodge Officer Verification ----------------------------------------
-    rate_type = fields.Selection(RATE_TYPES, "Rate Being Paid", tracking=True)
+    rate_type = fields.Selection(RATE_TYPES, "Musician Rate Being Paid", tracking=True)
     specialty_amount = fields.Monetary(
-        "Specialty Amount To Be Paid", currency_field="company_currency",
+        "Musician Specialty Amount", currency_field="company_currency",
         help="Per-performance amount for a Special Event or an approved Specialty rate.")
     rate_amount = fields.Monetary(
-        "Rate per Performance", currency_field="company_currency",
+        "Musician Rate per Performance", currency_field="company_currency",
         compute="_compute_rate_amount", store=True)
     rate_total = fields.Monetary(
-        "Total Owed", currency_field="company_currency",
+        "Musician Total Owed", currency_field="company_currency",
         compute="_compute_rate_amount", store=True)
-    officer_user_id = fields.Many2one("res.users", "Lodge Officer", copy=False)
+    officer_user_id = fields.Many2one("res.users", "Musician Lodge Officer", copy=False)
     officer_name = fields.Char(
-        "Lodge Officer Name", compute="_compute_officer_name", store=True,
+        "Musician Lodge Officer Name", compute="_compute_officer_name", store=True,
         readonly=False, copy=False)
-    officer_signature = fields.Binary("Lodge Officer Signature", copy=False, attachment=True)
-    officer_date = fields.Date("Officer Date", copy=False)
+    officer_signature = fields.Binary("Musician Lodge Officer Signature", copy=False, attachment=True)
+    officer_date = fields.Date("Musician Officer Date", copy=False)
 
-    musician_notes = fields.Text("Rate Sheet Notes")
+    musician_notes = fields.Text("Musician Rate Sheet Notes")
 
     # --- Documents ----------------------------------------------------------
     tax_document_ids = fields.Many2many(
         "ir.attachment", "elks_musician_tax_document_rel", "lead_id", "attachment_id",
-        string="1099 / W-9 Documents", copy=False)
+        string="Musician 1099 / W-9 Documents", copy=False)
     rate_sheet_attachment_id = fields.Many2one(
-        "ir.attachment", "Latest Printed Rate Sheet", copy=False, readonly=True)
+        "ir.attachment", "Musician Printed Rate Sheet", copy=False, readonly=True)
 
     # ------------------------------------------------------------------------
     @api.depends("performance_ids.date")
@@ -206,6 +207,12 @@ class CrmLead(models.Model):
                     vals["band_name"] = band.name
                 if person and person not in band.band_member_ids:
                     band.band_member_ids = [(4, person.id)]
+
+            # Website forms require a Subject; a hidden placeholder subject is
+            # replaced with the act's name so the pipeline stays readable.
+            act = band.name if band else (person.name if person else False)
+            if act and (lead.name or "").strip().lower() in PLACEHOLDER_SUBJECTS:
+                vals["name"] = "%s – Musician Booking" % act
 
             customer = band or person
             if customer and lead.partner_id != customer:

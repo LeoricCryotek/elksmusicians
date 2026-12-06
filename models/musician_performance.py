@@ -18,12 +18,12 @@ class MusicianPerformance(models.Model):
     _description = "Musician Performance Date"
     _order = "date, time_start, id"
 
-    lead_id = fields.Many2one("crm.lead", required=True, ondelete="cascade", index=True)
-    date = fields.Date("Performance Date", required=True)
-    time_start = fields.Float("Start Time")
-    time_end = fields.Float("End Time")
-    weekday = fields.Char(compute="_compute_display", string="Day")
-    time_display = fields.Char(compute="_compute_display", string="Time")
+    lead_id = fields.Many2one("crm.lead", "Musician Booking", required=True, ondelete="cascade", index=True)
+    date = fields.Date("Musician Performance Date", required=True)
+    time_start = fields.Float("Musician Start Time")
+    time_end = fields.Float("Musician End Time")
+    weekday = fields.Char(compute="_compute_display", string="Musician Day")
+    time_display = fields.Char(compute="_compute_display", string="Musician Time")
 
     @api.depends("date", "time_start", "time_end")
     def _compute_display(self):
