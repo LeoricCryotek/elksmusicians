@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_musicians_root" name="Musicians" parent="crm.crm_menu_root" sequence="15"/>
+    <menuitem id="menu_musician_bookings" name="Rate Sheets" parent="menu_musicians_root"
+              action="action_musician_bookings" sequence="10"/>
+    <menuitem id="menu_bands" name="Bands" parent="menu_musicians_root"
+              action="action_bands" sequence="20"/>
+    <menuitem id="menu_musicians" name="Musicians" parent="menu_musicians_root"
+              action="action_musicians" sequence="30"/>
+</odoo>

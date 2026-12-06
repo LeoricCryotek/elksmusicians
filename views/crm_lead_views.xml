@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_elksmusicians" model="ir.ui.view">
+        <field name="name">crm.lead.form.elksmusicians</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="is_musician_booking" invisible="1"/>
+                <button name="action_print_rate_sheet" type="object" string="Print Rate Sheet"
+                        class="btn-primary" icon="fa-print" invisible="not is_musician_booking"/>
+                <button name="action_elks_match_contacts" type="object" string="Match Contacts"
+                        icon="fa-users" invisible="not is_musician_booking"/>
+            </xpath>
+            <xpath expr="//notebook/page[@name='internal_notes']" position="before">
+                <page string="Musician Rate Sheet" name="elks_musician_rate_sheet"
+                      invisible="not is_musician_booking">
+                    <group string="Musician / Band">
+                        <group>
+                            <field name="band_name" placeholder="Leave blank for a solo act"/>
+                            <field name="musician_name"/>
+                            <field name="musician_phone" widget="phone"/>
+                            <field name="musician_email" widget="email"/>
+                        </group>
+                        <group>
+                            <field name="musician_band_id" context="{'default_is_band': True, 'default_is_company': True}"/>
+                            <field name="musician_contact_id" context="{'default_is_musician': True}"/>
+                            <field name="musician_band_member_ids" widget="many2many_tags"
+                                   invisible="not musician_band_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted small mb-2">
+                        On save, the musician is matched to an existing contact by phone number
+                        (or created), the band is matched by name (or created), and the musician
+                        is added to the band.
+                    </div>
+                    <field name="performance_ids">
+                        <list editable="bottom">
+                            <field name="date"/>
+                            <field name="weekday"/>
+                            <field name="time_start" widget="float_time"/>
+                            <field name="time_end" widget="float_time"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group string="Agreement">
+                            <field name="terms_agreed"/>
+                            <field name="w9_returned"/>
+                            <field name="musician_signature" widget="signature"/>
+                            <field name="musician_signed_date"/>
+                        </group>
+                        <group string="Lodge Officer Verification">
+                            <field name="rate_type" widget="radio"/>
+                            <field name="company_currency" invisible="1"/>
+                            <field name="specialty_amount"
+                                   invisible="rate_type not in ('special', 'specialty')"
+                                   required="rate_type in ('special', 'specialty')"/>
+                            <field name="rate_amount"/>
+                            <field name="rate_total"/>
+                            <field name="officer_user_id"/>
+                            <field name="officer_name"/>
+                            <field name="officer_signature" widget="signature"/>
+                            <field name="officer_date"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="musician_notes" nolabel="1" colspan="2"
+                               placeholder="Date of performance, other…"/>
+                    </group>
+                    <group string="Documents">
+                        <field name="tax_document_ids" widget="many2many_binary"
+                               string="1099 / W-9"/>
+                        <field name="rate_sheet_attachment_id"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_list_musicians" model="ir.ui.view">
+        <field name="name">crm.lead.list.musicians</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Musician Bookings">
+                <field name="first_performance_date"/>
+                <field name="band_name"/>
+                <field name="musician_name"/>
+                <field name="musician_phone"/>
+                <field name="performance_dates_text"/>
+                <field name="rate_type"/>
+                <field name="company_currency" column_invisible="1"/>
+                <field name="rate_total" sum="Total"/>
+                <field name="terms_agreed"/>
+                <field name="w9_returned"/>
+                <field name="stage_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_search_musicians" model="ir.ui.view">
+        <field name="name">crm.lead.search.musicians</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Musician Bookings">
+                <field name="band_name"/>
+                <field name="musician_name"/>
+                <field name="musician_phone"/>
+                <field name="musician_band_id"/>
+                <field name="musician_contact_id"/>
+                <filter string="Upcoming" name="upcoming"
+                        domain="[('first_performance_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Missing W-9" name="missing_w9" domain="[('w9_returned', '=', False)]"/>
+                <filter string="Terms Not Signed" name="unsigned" domain="[('terms_agreed', '=', False)]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Band" name="group_band" context="{'group_by': 'musician_band_id'}"/>
+                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                    <filter string="Rate" name="group_rate" context="{'group_by': 'rate_type'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'first_performance_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_calendar_musicians" model="ir.ui.view">
+        <field name="name">crm.lead.calendar.musicians</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <calendar string="Performances" mode="month" date_start="first_performance_date"
+                      color="musician_band_id" hide_time="true" quick_create="0">
+                <field name="band_name"/>
+                <field name="musician_name"/>
+                <field name="rate_type"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_musician_bookings" model="ir.actions.act_window">
+        <field name="name">Musician Rate Sheets</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="domain">[('is_musician_booking', '=', True)]</field>
+        <field name="search_view_id" ref="crm_lead_view_search_musicians"/>
+        <field name="context" eval="{'default_is_musician_booking': True, 'default_type': 'opportunity', 'default_team_id': ref('crm_team_musicians'), 'default_tag_ids': [(4, ref('crm_tag_musician'))]}"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Book your first band</p>
+            <p>Enter the musician, band, and performance dates; print the rate sheet for signature.</p>
+        </field>
+    </record>
+    <record id="action_musician_bookings_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="crm_lead_view_list_musicians"/>
+        <field name="act_window_id" ref="action_musician_bookings"/>
+    </record>
+    <record id="action_musician_bookings_view_calendar" model="ir.actions.act_window.view">
+        <field name="sequence">4</field>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="crm_lead_view_calendar_musicians"/>
+        <field name="act_window_id" ref="action_musician_bookings"/>
+    </record>
+</odoo>

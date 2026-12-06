@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_musician_rate_sheet" model="report.paperformat">
+        <field name="name">Musicians Rate Sheet (Letter)</field>
+        <field name="default" eval="False"/>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">15</field>
+        <field name="margin_right">15</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_musician_rate_sheet" model="ir.actions.report">
+        <field name="name">Musicians Rate Sheet</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">elksmusicians.report_musician_rate_sheet</field>
+        <field name="report_file">elksmusicians.report_musician_rate_sheet</field>
+        <field name="print_report_name">'Musicians Rate Sheet - %s' % (object.band_name or object.musician_name or object.name)</field>
+        <field name="paperformat_id" ref="paperformat_musician_rate_sheet"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="rate_sheet_box">
+        <span t-attf-class="ms-box #{'ms-box-checked' if checked else ''}"><t t-if="checked">X</t></span>
+    </template>
+
+    <template id="report_musician_rate_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <style>
+                        .ms { font-family: "Times New Roman", Times, serif; font-size: 13px; color: #222; }
+                        .ms h1 { font-family: Arial, Helvetica, sans-serif; color: #3d7cc0; font-weight: normal;
+                                 font-size: 24px; text-align: center; margin: 0; }
+                        .ms h2 { font-family: Arial, Helvetica, sans-serif; color: #3d7cc0; font-weight: normal;
+                                 font-size: 18px; text-align: center; margin: 2px 0 18px 0; }
+                        .ms h3 { color: #3b5f8a; font-size: 14px; font-weight: bold; margin: 14px 0 4px 0; }
+                        .ms ul { margin: 0 0 10px 0; padding-left: 30px; }
+                        .ms li { margin-bottom: 5px; line-height: 1.4; }
+                        .ms .ack { font-weight: bold; font-size: 14px; margin: 12px 0 0 0; }
+                        .ms-box { display: inline-block; width: 15px; height: 15px; border: 2px solid #222;
+                                  text-align: center; line-height: 13px; font-size: 12px; font-weight: bold;
+                                  font-family: Arial, sans-serif; vertical-align: middle; margin-right: 6px; }
+                        .ms-box-sm { width: 11px; height: 11px; border-width: 1px; line-height: 10px; font-size: 9px; }
+                        .ms table.grid { width: 100%; border-collapse: collapse; }
+                        .ms table.grid td { border: 1px solid #999; padding: 5px 7px; vertical-align: middle; }
+                        .ms table.grid td.lbl { width: 26%; background: #f3f3f3; font-weight: bold; font-size: 12px; }
+                        .ms td.sig { height: 34px; }
+                        .ms td.sig img { max-height: 32px; }
+                        .ms .rate-opt { white-space: nowrap; margin-right: 16px; }
+                        .ms .notes { border: 1px solid #999; min-height: 75px; padding: 6px 8px; white-space: pre-line; }
+                    </style>
+                    <div class="page ms">
+                        <h1>LEWISTON ELKS LODGE #896</h1>
+                        <h2>Musicians Rate Sheet</h2>
+
+                        <h3>Terms of Performance</h3>
+                        <ul>
+                            <li><b>Rates:</b> Friday night $200; weeknight (Mon–Thu) $150; special events $500–$5,000+
+                                depending on event and sponsors; specialty rates by House Committee approval.</li>
+                            <li><b>Setup:</b> 10:00 AM to 12:00 PM when the office is open during the summer,
+                                12:00 PM to 4:00 PM when lounge staff arrive.</li>
+                            <li><b>Payment:</b> due immediately after the performance. If not available then, payment is
+                                due within 7 business days. Missed payments must be reported to the Secretary's Office
+                                to start the 7-day window.</li>
+                            <li><b>Hold Harmless:</b> Musician(s) agree to hold harmless Lewiston Elks Lodge #896 and its
+                                officers, staff, and members from any claims, damages, or liabilities arising from their
+                                performance, conduct, or presence.</li>
+                            <li><b>Equipment:</b> The Lodge is not responsible for equipment, instruments, or belongings
+                                lost, stolen, damaged, or harmed, whether brought to or left at the Lodge. Performers are
+                                responsible for their own equipment and insurance.</li>
+                        </ul>
+
+                        <p class="ack"><t t-call="elksmusicians.rate_sheet_box"><t t-set="checked" t-value="doc.terms_agreed"/></t>
+                            I have read and agree to the terms above.</p>
+                        <p class="ack"><t t-call="elksmusicians.rate_sheet_box"><t t-set="checked" t-value="doc.w9_returned"/></t>
+                            I have completed and returned a W-9 to the Front Office.</p>
+
+                        <h3>Musician / Band</h3>
+                        <table class="grid">
+                            <tr><td class="lbl">Musician / Band Name</td>
+                                <td><t t-out="' / '.join(n for n in [doc.musician_name, doc.band_name] if n)"/></td></tr>
+                            <tr><td class="lbl">Contact Phone / Email</td>
+                                <td><t t-out="' / '.join(n for n in [doc.musician_phone, doc.musician_email] if n)"/></td></tr>
+                            <tr><td class="lbl">Date(s) of Performance</td>
+                                <td><t t-out="', '.join(p.date.strftime('%a %m/%d/%Y') for p in doc.performance_ids if p.date)"/></td></tr>
+                            <tr><td class="lbl">Time of Performance</td>
+                                <td><t t-out="'; '.join(dict.fromkeys(p.time_display for p in doc.performance_ids if p.time_display))"/></td></tr>
+                            <tr><td class="lbl">Musician Signature</td>
+                                <td class="sig"><img t-if="doc.musician_signature" t-att-src="image_data_uri(doc.musician_signature)"/></td></tr>
+                            <tr><td class="lbl">Date Signed</td>
+                                <td><span t-if="doc.musician_signed_date" t-field="doc.musician_signed_date"/></td></tr>
+                        </table>
+
+                        <h3>Lodge Officer Verification</h3>
+                        <table class="grid">
+                            <tr><td class="lbl">Rate Being Paid</td>
+                                <td>
+                                    <t t-foreach="[('friday', 'Friday Night $200'), ('weeknight', 'Weeknight $150'), ('special', 'Special Event'), ('specialty', 'Specialty (approved)')]" t-as="opt">
+                                        <span class="rate-opt"><span t-attf-class="ms-box ms-box-sm #{'ms-box-checked' if doc.rate_type == opt[0] else ''}"><t t-if="doc.rate_type == opt[0]">X</t></span><t t-out="opt[1]"/></span>
+                                    </t>
+                                </td></tr>
+                            <tr><td class="lbl">Specialty Amount To Be Paid</td>
+                                <td><span t-if="doc.rate_type in ('special', 'specialty') and doc.specialty_amount"
+                                          t-field="doc.specialty_amount"
+                                          t-options="{'widget': 'monetary', 'display_currency': doc.company_currency}"/></td></tr>
+                            <tr><td class="lbl">Lodge Officer Name</td>
+                                <td><t t-out="doc.officer_name or ''"/></td></tr>
+                            <tr><td class="lbl">Lodge Officer Signature</td>
+                                <td class="sig"><img t-if="doc.officer_signature" t-att-src="image_data_uri(doc.officer_signature)"/></td></tr>
+                            <tr><td class="lbl">Date</td>
+                                <td><span t-if="doc.officer_date" t-field="doc.officer_date"/></td></tr>
+                        </table>
+
+                        <h3>Notes <i style="font-weight: normal; color: #444;">(Date of Performance, Other)</i></h3>
+                        <div class="notes"><t t-out="doc.musician_notes or ''"/></div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
