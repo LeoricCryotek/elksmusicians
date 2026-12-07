@@ -57,6 +57,49 @@ class TestMusicians(TransactionCase):
         kept = self._book(name="NYE Gala", musician_name="Joe", musician_phone="2085550909")
         self.assertEqual(kept.name, "NYE Gala")
 
+    def test_website_style_submission(self):
+        """Mimic the website form: standard contact fields + Musicians team, no flag."""
+        team = self.env.ref("elksmusicians.crm_team_musicians")
+        Lead = self.env["crm.lead"].sudo()
+        lead = Lead.create({"name": "Musician Booking Request", "team_id": team.id,
+                            "contact_name": "Web Wendy", "phone": "208-555-1111",
+                            "email_from": "wendy@example.com", "band_name": "Web Band"})
+        self.assertTrue(lead.is_musician_booking)
+        self.assertEqual(lead.musician_name, "Web Wendy")
+        self.assertEqual(lead.musician_contact_id.phone_match_key, "2085551111")
+        self.assertIn(lead.musician_contact_id, lead.musician_band_id.band_member_ids)
+        self.assertEqual(lead.name, "Web Band – Musician Booking")
+        # separate musician fields win over the submitter
+        lead2 = Lead.create({"name": "Musician Booking Request", "team_id": team.id,
+                             "contact_name": "Manager Mike", "phone": "2085552222",
+                             "musician_name": "Web Wendy", "musician_phone": "(208) 555-1111",
+                             "band_name": "Other Band"})
+        self.assertEqual(lead2.musician_contact_id, lead.musician_contact_id)
+
+    def test_hidden_flag_forces_team(self):
+        other = self.env["crm.team"].create({"name": "Website Team"})
+        lead = self.env["crm.lead"].sudo().create({
+            "name": "Musician Booking Request", "is_musician_booking": True, "team_id": other.id,
+            "contact_name": "Flag Fran", "phone": "2085553333", "type": "lead"})
+        self.assertEqual(lead.team_id, self.env.ref("elksmusicians.crm_team_musicians"))
+        self.assertEqual(lead.name, "Flag Fran – Musician Booking")
+
+    def test_action_dropdown_entry(self):
+        models = self.env["ir.model"].get_compatible_form_models()
+        entry = [m for m in models if m.get("website_form_key") == "elks_musician_registration"]
+        self.assertEqual(len(entry), 1)
+        self.assertEqual(entry[0]["model"], "crm.lead")
+        # the real Create an Opportunity entry must come first (editor matches by model)
+        first = next(m for m in models if m["model"] == "crm.lead")
+        self.assertNotEqual(first["website_form_key"], "elks_musician_registration")
+
+    def test_website_whitelist(self):
+        writable = self.env["ir.model"]._get("crm.lead").sudo()._get_form_writable_fields()
+        for f in ("is_musician_booking", "band_name", "musician_name", "musician_phone", "musician_email", "terms_agreed", "w9_returned", "musician_notes", "tax_document_ids"):
+            self.assertIn(f, writable)
+        for f in ("rate_type", "specialty_amount", "officer_name", "musician_contact_id", "musician_signature"):
+            self.assertNotIn(f, writable)
+
     def test_solo_act_no_band(self):
         lead = self._book(musician_name="Solo Sam", musician_phone="2085550404")
         self.assertFalse(lead.musician_band_id)

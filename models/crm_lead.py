@@ -13,7 +13,7 @@ PLACEHOLDER_SUBJECTS = {"", "musician booking request", "musician booking"}
 STANDARD_RATES = {"friday": 200.0, "weeknight": 150.0}
 
 # Fields that, when written, trigger contact matching/creation.
-_INTAKE_FIELDS = {"musician_name", "musician_phone", "musician_email", "band_name",
+_INTAKE_FIELDS = {"contact_name", "phone", "email_from", "musician_name", "musician_phone", "musician_email", "band_name",
                   "musician_contact_id", "musician_band_id"}
 
 
@@ -131,13 +131,31 @@ class CrmLead(models.Model):
                 self.rate_type = "weeknight"
 
     # --- Contact matching ---------------------------------------------------
+    def _elks_musicians_team(self):
+        return self.env.ref("elksmusicians.crm_team_musicians", raise_if_not_found=False)
+
     @api.model_create_multi
     def create(self, vals_list):
+        # Anything filed under the Musicians sales team (e.g. from a website
+        # form whose Sales Team is "Musicians") is a musician booking.
+        team = self._elks_musicians_team()
+        for vals in vals_list:
+            if team and vals.get("team_id") == team.id:
+                vals.setdefault("is_musician_booking", True)
+            if vals.get("is_musician_booking"):
+                # Musician bookings always live in the Musicians pipeline, even
+                # when a website form supplies the website's default team.
+                if team:
+                    vals["team_id"] = team.id
+                vals.setdefault("type", "opportunity")
         leads = super().create(vals_list)
         leads.filtered("is_musician_booking")._elks_sync_musician_contacts()
         return leads
 
     def write(self, vals):
+        team = self._elks_musicians_team()
+        if team and vals.get("team_id") == team.id and "is_musician_booking" not in vals:
+            vals = dict(vals, is_musician_booking=True)
         res = super().write(vals)
         if not self.env.context.get("elks_musician_syncing") and _INTAKE_FIELDS & set(vals):
             self.filtered("is_musician_booking")._elks_sync_musician_contacts()
@@ -161,6 +179,16 @@ class CrmLead(models.Model):
         Partner = self._elks_clean_env()["res.partner"]
         for lead in self:
             vals = {}
+            # Website forms use the standard Name/Phone/Email fields; when the
+            # Musician fields are blank, the submitter is the musician.
+            if not lead.musician_name and not lead.musician_phone and lead.contact_name:
+                vals.update({
+                    "musician_name": lead.contact_name,
+                    "musician_phone": lead.musician_phone or lead.phone,
+                    "musician_email": lead.musician_email or lead.email_from,
+                })
+                lead.with_context(elks_musician_syncing=True).write(vals)
+                vals = {}
             person = lead.musician_contact_id
             if not person and (lead.musician_phone or lead.musician_name):
                 person = Partner._elks_find_person_by_phone(lead.musician_phone)
