@@ -5,6 +5,14 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_elks_remove_from_musicians" type="object"
+                            string="Remove from Musician List" icon="fa-user-times"
+                            invisible="not is_band and not is_musician"
+                            confirm="Take this contact off the Musicians / Bands list? The contact, its bookings and W-9s are kept."/>
+                </header>
+            </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_musician_bookings" type="object"
                         class="oe_stat_button" icon="fa-music"
@@ -62,6 +70,16 @@
                 <filter string="Musicians" name="musicians" domain="[('is_musician', '=', True)]"/>
             </xpath>
         </field>
+    </record>
+
+    <!-- Actions menu on the Musicians / Bands lists: several at once -->
+    <record id="action_server_remove_from_musicians" model="ir.actions.server">
+        <field name="name">Remove from Musician List</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_elks_remove_from_musicians()</field>
     </record>
 
     <record id="action_bands" model="ir.actions.act_window">

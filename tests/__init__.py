@@ -1,1 +1,1 @@
-from . import test_musicians
+from . import test_remove_from_list

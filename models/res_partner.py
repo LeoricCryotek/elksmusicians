@@ -1,6 +1,6 @@
 import re
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 def phone_key(number):
@@ -44,6 +44,18 @@ class ResPartner(models.Model):
     def _compute_phone_match_key(self):
         for partner in self:
             partner.phone_match_key = phone_key(partner.phone)
+
+    def action_elks_remove_from_musicians(self):
+        """Take contacts off the Musicians / Bands lists without deleting them: only the
+        Musician / Band flags are cleared; the contact, its bookings, rate sheets and W-9s
+        stay. Tick "Musician" or "Musician Band" on the contact to put it back (a new
+        website booking from them also puts them back)."""
+        for partner in self.filtered(lambda p: p.is_musician or p.is_band):
+            was = ", ".join(n for n, f in (("Musicians", partner.is_musician), ("Bands", partner.is_band)) if f)
+            partner.write({"is_musician": False, "is_band": False})
+            partner.message_post(body=_("Removed from the %(lists)s list by %(user)s. The contact and its "
+                                        "bookings are kept.", lists=was, user=self.env.user.name))
+        return True
 
     def _musician_booking_domain(self):
         self.ensure_one()
