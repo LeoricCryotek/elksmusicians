@@ -11,6 +11,11 @@
                         class="btn-primary" icon="fa-print" invisible="not is_musician_booking"/>
                 <button name="action_elks_match_contacts" type="object" string="Match Contacts"
                         icon="fa-users" invisible="not is_musician_booking"/>
+                <field name="musician_unsent_count" invisible="1"/>
+                <button name="action_send_musician_schedule" type="object" string="Send Schedule to Musician"
+                        icon="fa-envelope" class="btn-primary"
+                        invisible="not is_musician_booking or not musician_unsent_count"
+                        confirm="Email the musician every upcoming date not sent yet, with their pay and a link to confirm? The secretary gets a copy."/>
             </xpath>
             <xpath expr="//notebook/page[@name='internal_notes']" position="before">
                 <page string="Musician Rate Sheet" name="elks_musician_rate_sheet"
@@ -35,13 +40,41 @@
                         is added to the band.
                     </div>
                     <field name="performance_ids">
-                        <list editable="bottom">
+                        <list editable="bottom" decoration-muted="state in ('declined', 'canceled')"
+                              decoration-success="state == 'confirmed'">
                             <field name="date"/>
                             <field name="weekday"/>
                             <field name="time_start" widget="float_time"/>
                             <field name="time_end" widget="float_time"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="state" widget="badge" readonly="1"
+                                   decoration-info="state == 'draft'" decoration-warning="state == 'sent'"
+                                   decoration-success="state == 'confirmed'" decoration-danger="state == 'canceled'"/>
+                            <field name="changed" string="Changed" optional="hide" readonly="1"/>
+                            <field name="response_note" string="Their note" optional="show" readonly="1"/>
+                            <field name="calendar_event_id" string="Calendar" optional="hide"/>
+                            <field name="task_id" string="Booking" optional="hide"/>
+                            <field name="purchase_id" string="PO" optional="show"/>
+                            <button name="action_elks_mark_confirmed" type="object" icon="fa-check"
+                                    title="They confirmed by phone or in person" invisible="state not in ('draft', 'sent')"
+                                    confirm="Mark this date confirmed? It goes on the lodge calendar, gets an Events booking and a draft purchase order, and the musician is emailed a confirmation (copy to the secretary)."/>
+                            <button name="action_elks_cancel" type="object" icon="fa-ban" title="Cancel this gig"
+                                    invisible="state in ('canceled', 'declined')"
+                                    confirm="Cancel this gig? It comes off the lodge calendar, the draft purchase order is canceled, and the musician is emailed (copy to the secretary) if they were sent it."/>
                         </list>
                     </field>
+                    <div class="text-muted small mb-2">
+                        Pay fills in from the rate. <b>Send Schedule to Musician</b> emails the dates, times
+                        (lodge time) and pay, with a private link to confirm, no login needed. The secretary gets a
+                        copy of every email. When they confirm, the gig goes on the lodge calendar, gets an Events
+                        booking (Music committee) and a draft purchase order. Reminders go out a week and a day before.
+                        Changing a date, time or pay after sending sets it back to "Not sent": send again.
+                    </div>
+                    <group invisible="not musician_schedule_url">
+                        <field name="musician_schedule_url" string="Musician's confirm link" widget="CopyClipboardChar"
+                               readonly="1"/>
+                    </group>
                     <group>
                         <group string="Agreement">
                             <field string="Agreed to Terms" name="terms_agreed"/>

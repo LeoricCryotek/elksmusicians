@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One email for every step; `kind` picks the wording. Rendered by crm.lead._elks_mail_musician. -->
+    <template id="mail_musician_schedule">
+        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #222; max-width: 620px;">
+            <p>Hi <t t-out="greeting"/>,</p>
+            <t t-if="kind == 'schedule'">
+                <p>Thank you for playing at the <t t-out="company.name"/>. Here are the dates we have for you.
+                    Please open the link below to confirm each date, or let us know if one doesn't work.</p>
+            </t>
+            <t t-elif="kind == 'confirmed'">
+                <p>Thank you, you're confirmed. We've put it on the lodge calendar. A calendar file is attached so you
+                    can add it to yours.</p>
+            </t>
+            <t t-elif="kind == 'declined'">
+                <p>Thanks for letting us know you can't make the date below. We'll be in touch about another one.</p>
+                <p t-if="note">Your note: <i t-out="note"/></p>
+            </t>
+            <t t-elif="kind == 'canceled'">
+                <p>We're sorry, the lodge has had to cancel the performance below. Please don't come in for it.
+                    Reply to this email with any questions.</p>
+            </t>
+            <t t-elif="kind == 'reminder'">
+                <p>Just a reminder that you're playing at the lodge soon:</p>
+            </t>
+            <table cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%; margin: 12px 0;">
+                <tr style="background: #f3eff7; text-align: left;">
+                    <th>Date</th><th>Time (lodge time)</th><th style="text-align: right;">Pay</th>
+                </tr>
+                <tr t-foreach="lines" t-as="line" style="border-bottom: 1px solid #eee;">
+                    <t t-set="when" t-value="line._when_text()"/>
+                    <td><t t-out="when[0]"/><t t-if="kind == 'schedule' and line.changed">
+                        <br/><span style="color: #b42318; font-size: 12px;">Changed since we last sent it</span></t></td>
+                    <td t-out="when[1]"/>
+                    <td style="text-align: right;" t-out="line.amount"
+                        t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/>
+                </tr>
+                <tr t-if="len(lines) &gt; 1">
+                    <td colspan="2"><b>Total</b></td>
+                    <td style="text-align: right;"><b t-out="total"
+                        t-options="{'widget': 'monetary', 'display_currency': lines[:1].currency_id}"/></td>
+                </tr>
+            </table>
+            <p style="font-size: 13px; color: #555;">Where: <t t-out="lines[:1]._elks_where()"/><br/>
+                All times are lodge time (<t t-out="tz_label"/>).</p>
+            <p t-if="kind in ('schedule', 'reminder', 'confirmed')" style="margin: 20px 0;">
+                <a t-att-href="url" style="background: #4b2e6f; color: #fff; padding: 10px 18px; border-radius: 4px;
+                   text-decoration: none; font-weight: bold;">
+                    <t t-if="kind == 'schedule'">Confirm my dates</t><t t-else="">View my schedule</t>
+                </a>
+            </p>
+            <p t-if="kind in ('schedule', 'reminder', 'confirmed')" style="font-size: 12px; color: #777;">
+                No login needed. This link is just for you, so please don't share it.</p>
+            <p>Questions? Just reply to this email.</p>
+            <p>Lewiston Elks Lodge #896</p>
+        </div>
+    </template>
+</odoo>
