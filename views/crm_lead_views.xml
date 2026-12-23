@@ -44,10 +44,13 @@
                               decoration-success="state == 'confirmed'">
                             <field name="date"/>
                             <field name="weekday"/>
-                            <field name="time_start" widget="float_time"/>
-                            <field name="time_end" widget="float_time"/>
+                            <field name="time_start_sel" string="Starts"/>
+                            <field name="time_end_sel" string="Ends"/>
+                            <field name="rate_type" string="Rate"/>
+                            <field name="special_event" string="Special event" optional="show"
+                                   placeholder="e.g. New Year's Eve Party"/>
                             <field name="currency_id" column_invisible="1"/>
-                            <field name="amount" sum="Total"/>
+                            <field name="amount" string="Pay" sum="Total"/>
                             <field name="state" widget="badge" readonly="1"
                                    decoration-info="state == 'draft'" decoration-warning="state == 'sent'"
                                    decoration-success="state == 'confirmed'" decoration-danger="state == 'canceled'"/>
@@ -59,6 +62,11 @@
                             <button name="action_elks_mark_confirmed" type="object" icon="fa-check"
                                     title="They confirmed by phone or in person" invisible="state not in ('draft', 'sent')"
                                     confirm="Mark this date confirmed? It goes on the lodge calendar, gets an Events booking and a draft purchase order, and the musician is emailed a confirmation (copy to the secretary)."/>
+                            <field name="offered_to_act" string="Re-offered to" optional="show" readonly="1"/>
+                            <field name="offered_to_id" column_invisible="1"/>
+                            <button name="action_elks_offer_other" type="object" icon="fa-share"
+                                    title="Offer this date to another musician"
+                                    invisible="state != 'declined' or offered_to_id"/>
                             <button name="action_elks_cancel" type="object" icon="fa-ban" title="Cancel this gig"
                                     invisible="state in ('canceled', 'declined')"
                                     confirm="Cancel this gig? It comes off the lodge calendar, the draft purchase order is canceled, and the musician is emailed (copy to the secretary) if they were sent it."/>

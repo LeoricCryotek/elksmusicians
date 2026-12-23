@@ -10,6 +10,7 @@
                 <field name="weekday" string="Day"/>
                 <field name="time_display" string="Time"/>
                 <field name="act_name" string="Act"/>
+                <field name="special_event" string="Special event" optional="show"/>
                 <field name="lead_id" string="Booking" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="amount" string="Pay" sum="Total"/>
@@ -33,6 +34,9 @@
                     <button name="action_elks_cancel" type="object" string="Cancel Gig"
                             invisible="state in ('canceled', 'declined')"
                             confirm="Cancel this gig? It comes off the lodge calendar, the draft PO is canceled and the musician is emailed (copy to the secretary)."/>
+                    <field name="offered_to_id" invisible="1"/>
+                    <button name="action_elks_offer_other" type="object" string="Offer to Another Musician"
+                            class="btn-primary" invisible="state != 'declined' or offered_to_id"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,sent,confirmed"/>
                 </header>
                 <sheet>
@@ -41,8 +45,10 @@
                         <group>
                             <field name="lead_id" string="Booking" readonly="1"/>
                             <field name="date" string="Date" readonly="state != 'draft'"/>
-                            <field name="time_start" string="Starts (lodge time)" widget="float_time"/>
-                            <field name="time_end" string="Ends (lodge time)" widget="float_time"/>
+                            <field name="time_start_sel" string="Starts (lodge time)"/>
+                            <field name="time_end_sel" string="Ends (lodge time)"/>
+                            <field name="rate_type" string="Rate"/>
+                            <field name="special_event" string="Special event"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="amount" string="Pay"/>
                         </group>
@@ -53,6 +59,8 @@
                             <field name="calendar_event_id" string="Lodge calendar"/>
                             <field name="task_id" string="Events booking"/>
                             <field name="purchase_id" string="Purchase order"/>
+                            <field name="offered_from_id" string="Offered in place of" invisible="not offered_from_id"/>
+                            <field name="offered_to_id" string="Re-offered to" invisible="not offered_to_id"/>
                         </group>
                     </group>
                 </sheet>
@@ -102,6 +110,27 @@
             <p>Add dates on a musician booking (Rate Sheets), then Send Schedule to Musician.</p>
         </field>
     </record>
+    <record id="musician_offer_view_form" model="ir.ui.view">
+        <field name="name">elks.musician.offer.form</field>
+        <field name="model">elks.musician.offer</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">The date, times, rate, pay and special event go onto the musician's booking
+                    (an open one, or a new one), with a link to confirm like any schedule. The secretary gets a copy.</p>
+                <group>
+                    <field name="when" readonly="1"/>
+                    <field name="partner_id" options="{'no_create': True}"/>
+                    <field name="email" widget="email"/>
+                    <field name="send_now"/>
+                </group>
+                <footer>
+                    <button name="action_offer" type="object" string="Offer the Date" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <menuitem id="menu_musician_schedule" name="Music Schedule" parent="menu_musicians_root"
               action="action_musician_schedule" sequence="5"/>
 

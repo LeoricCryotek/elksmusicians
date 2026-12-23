@@ -19,6 +19,7 @@
                         <div class="d-flex justify-content-between flex-wrap">
                             <div>
                                 <h5 class="mb-1" t-out="when[0]"/>
+                                <div t-if="line.special_event" class="fw-bold" t-out="line.special_event"/>
                                 <div><t t-out="when[1]"/> <span class="text-muted small">(lodge time)</span></div>
                                 <div class="mt-1">Pay: <b t-out="line.amount"
                                     t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/></div>

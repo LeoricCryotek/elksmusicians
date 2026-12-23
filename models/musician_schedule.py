@@ -14,7 +14,7 @@ _logger = logging.getLogger(__name__)
 
 STATES = [("draft", "Not sent"), ("sent", "Waiting for musician"), ("confirmed", "Confirmed"),
           ("declined", "Can't make it"), ("canceled", "Canceled")]
-SCHEDULE_KEYS = ("date", "time_start", "time_end", "amount")
+SCHEDULE_KEYS = ("date", "time_start", "time_end", "amount", "special_event")
 STANDARD_RATES = {"friday": 200.0, "weeknight": 150.0}
 DEFAULT_TZ = "America/Los_Angeles"
 

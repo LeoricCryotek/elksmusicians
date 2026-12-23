@@ -29,7 +29,7 @@
                 </tr>
                 <tr t-foreach="lines" t-as="line" style="border-bottom: 1px solid #eee;">
                     <t t-set="when" t-value="line._when_text()"/>
-                    <td><t t-out="when[0]"/><t t-if="kind == 'schedule' and line.changed">
+                    <td><t t-out="when[0]"/><t t-if="line.special_event"><br/><b t-out="line.special_event"/></t><t t-if="kind == 'schedule' and line.changed">
                         <br/><span style="color: #b42318; font-size: 12px;">Changed since we last sent it</span></t></td>
                     <td t-out="when[1]"/>
                     <td style="text-align: right;" t-out="line.amount"
