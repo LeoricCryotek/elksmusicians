@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 from .test_schedule import ScheduleSetup
@@ -21,6 +21,12 @@ class TestMusicianSlot(ScheduleSetup, TransactionCase):
         self.perf1.time_start_sel = "1170"
         self.assertEqual(self.perf1.time_start, 19.5)
         self.assertEqual(self.perf1.time_display, "7:30 PM – 9:00 PM")
+
+    def test_am_pm_check_and_midnight(self):
+        with self.assertRaises(ValidationError):
+            self.perf1.write({"time_start": 18.0, "time_end": 9.0})     # 6 PM – 9 AM: wrong AM/PM
+        self.perf1.write({"time_start": 21.0, "time_end": 1.0})         # 9 PM – 1 AM is fine
+        self.assertEqual(self.perf1.stop_dt - self.perf1.start_dt, timedelta(hours=4))
 
     def test_rate_defaults(self):
         self.assertEqual(self.perf1.rate_type, "friday")
@@ -69,3 +75,9 @@ class TestMusicianSlot(ScheduleSetup, TransactionCase):
         with self.assertRaises(UserError):
             self.env["elks.musician.offer"].create({"performance_id": self.perf2.id,
                                                     "partner_id": band.id}).action_offer()
+
+    def test_sales_buttons_hidden_on_musician_bookings(self):
+        arch = self.env["crm.lead"].get_views([(False, "form")])["views"]["form"]["arch"]
+        for name in ("action_set_won_rainbowman", "action_sale_quotations_new"):
+            chunk = arch.split('name="%s"' % name, 1)[1].split(">", 1)[0]
+            self.assertIn("is_musician_booking", chunk, name)

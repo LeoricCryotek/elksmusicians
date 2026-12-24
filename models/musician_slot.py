@@ -2,6 +2,9 @@
 date (Friday, weeknight or a special event with its own price and name), and re-offering a declined date to
 another act."""
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+MAX_HOURS = 8
 
 LINE_RATES = [("friday", "Friday night $200"), ("weeknight", "Weeknight $150"), ("special", "Special event")]
 LINE_PRICES = {"friday": 200.0, "weeknight": 150.0}
@@ -52,6 +55,16 @@ class MusicianPerformanceSlot(models.Model):
     def _inverse_time_end_sel(self):
         for perf in self:
             perf.time_end = int(perf.time_end_sel) / 60.0 if perf.time_end_sel else 0.0
+
+    @api.constrains("time_start", "time_end")
+    def _check_length(self):
+        for perf in self.filtered(lambda p: p.time_start and p.time_end):
+            hours = (perf.time_end - perf.time_start) % 24
+            if hours > MAX_HOURS:
+                raise ValidationError(_(
+                    "%(day)s: %(time)s is %(h)s hours long. Check AM / PM on the start and end times.",
+                    day=perf.date and perf.date.strftime("%b %d, %Y") or "", time=perf.time_display,
+                    h=("%.2f" % hours).rstrip("0").rstrip(".")))
 
     # -- rate per date -------------------------------------------------------
     @api.model

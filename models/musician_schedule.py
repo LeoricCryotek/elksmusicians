@@ -71,8 +71,12 @@ class MusicianPerformanceSchedule(models.Model):
                 perf.start_dt = perf.stop_dt = False
                 continue
             start = datetime.combine(perf.date, _clock(perf.time_start, 19))
-            stop = (datetime.combine(perf.date, _clock(perf.time_end, 22))
-                    if perf.time_end and perf.time_end > (perf.time_start or 0) else start + timedelta(hours=3))
+            if not perf.time_end:
+                stop = start + timedelta(hours=3)
+            else:
+                stop = datetime.combine(perf.date, _clock(perf.time_end, 22))
+                if stop <= start:          # past midnight, e.g. 9:00 PM – 1:00 AM
+                    stop += timedelta(days=1)
             perf.start_dt = tz.localize(start).astimezone(pytz.utc).replace(tzinfo=None)
             perf.stop_dt = tz.localize(stop).astimezone(pytz.utc).replace(tzinfo=None)
 
