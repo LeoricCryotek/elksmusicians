@@ -66,6 +66,41 @@ class MusicianPerformanceSlot(models.Model):
                     day=perf.date and perf.date.strftime("%b %d, %Y") or "", time=perf.time_display,
                     h=("%.2f" % hours).rstrip("0").rstrip(".")))
 
+    # -- one musician per date ----------------------------------------------
+    def _elks_conflicts(self):
+        """Other acts already holding this date (sent or confirmed). Special events can overlap anything; a
+        declined or canceled date is free again, which is how a re-offer to another act gets through."""
+        self.ensure_one()
+        if not self.date or self.rate_type == "special":
+            return self.browse()
+        own = [self._origin.id] if self._origin else []
+        return self.sudo().search([("id", "not in", own), ("date", "=", self.date),
+                                   ("state", "in", ("sent", "confirmed")), ("rate_type", "!=", "special")])
+
+    def _elks_conflict_text(self):
+        self.ensure_one()
+        other = self._elks_conflicts()
+        if not other:
+            return False
+        who = ", ".join("%s (%s)" % (o.act_name or o.lead_id.name, dict(o._fields["state"].selection)[o.state].lower())
+                        for o in other)
+        return _("%(day)s is already held by %(who)s. A date goes to one musician at a time: wait for them to "
+                 "decline, or make this a special event.", day=self.date.strftime("%A, %B %d, %Y").replace(" 0", " "),
+                 who=who)
+
+    @api.constrains("date", "state", "rate_type")
+    def _check_double_booking(self):
+        for perf in self.filtered(lambda p: p.state not in ("declined", "canceled")):
+            msg = perf._elks_conflict_text()
+            if msg:
+                raise ValidationError(msg)
+
+    @api.onchange("date", "rate_type")
+    def _onchange_double_booking(self):
+        msg = self._elks_conflict_text() if self.state not in ("declined", "canceled") else False
+        if msg:
+            return {"warning": {"title": _("Date already taken"), "message": msg}}
+
     # -- rate per date -------------------------------------------------------
     @api.model
     def _default_rate_type(self, lead, day):

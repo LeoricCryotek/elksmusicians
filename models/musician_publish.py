@@ -17,6 +17,8 @@ class MusicianPerformancePublish(models.Model):
         """answer: 'confirm' or 'decline'. Returns the lines that changed."""
         todo = self.sudo().filtered(lambda p: p.state in (("sent", "declined") if answer == "confirm"
                                                           else ("sent", "confirmed")))
+        if answer == "confirm":      # someone else may have been given the date since they declined
+            todo = todo.filtered(lambda p: not p._elks_conflicts())
         if not todo:
             return todo
         now = fields.Datetime.now()

@@ -9,6 +9,8 @@
                     copy with a calendar file.</div>
                 <div t-elif="done == 'decline'" class="alert alert-info">Thanks for letting us know. The lodge will
                     be in touch about another date.</div>
+                <div t-elif="done == 'taken'" class="alert alert-warning">Sorry, that date has since been given to
+                    another musician. Please contact the lodge.</div>
                 <div t-elif="done == 'none'" class="alert alert-warning">That date had already been answered or has
                     changed. The current schedule is below.</div>
                 <t t-set="waiting" t-value="lines.filtered(lambda l: l.state == 'sent')"/>

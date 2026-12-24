@@ -39,4 +39,6 @@ class MusicianSchedule(http.Controller):
         if line_id and line_id != "all":
             lines = lines.filtered(lambda p: str(p.id) == line_id)
         done = lines._elks_respond(answer, note=(note or "").strip()[:1000] or None)
+        if not done and answer == "confirm" and any(l.sudo()._elks_conflicts() for l in lines):
+            return request.redirect("/musician/schedule/%s?done=taken" % token)
         return request.redirect("/musician/schedule/%s?done=%s" % (token, answer if done else "none"))

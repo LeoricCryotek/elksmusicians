@@ -88,6 +88,12 @@ class CrmLeadSchedule(models.Model):
         lines = self.performance_ids.filtered(lambda p: p.state == "draft" and p.date and p.date >= today)
         if not lines:
             raise UserError(_("Every upcoming date has already been sent. Add a date, or change one, to send again."))
+        clash = [m for m in (p._elks_conflict_text() for p in lines) if m]
+        if clash:
+            raise UserError("\n\n".join(clash))
+        twice = lines.mapped("date")
+        if len(twice) != len(set(twice)):
+            raise UserError(_("Two of these dates are the same day. A date goes to one musician at a time."))
         missing = lines.filtered(lambda p: not p.time_start)
         if missing:
             raise UserError(_("Set the start time on %s first.", ", ".join(p._when_text()[0] for p in missing)))

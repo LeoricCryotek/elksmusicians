@@ -81,3 +81,43 @@ class TestMusicianSlot(ScheduleSetup, TransactionCase):
         for name in ("action_set_won_rainbowman", "action_sale_quotations_new"):
             chunk = arch.split('name="%s"' % name, 1)[1].split(">", 1)[0]
             self.assertIn("is_musician_booking", chunk, name)
+
+    def _other_act(self, name="The Backups"):
+        return self.env["crm.lead"].create({"name": name, "is_musician_booking": True, "musician_name": name,
+                                            "musician_email": "x@band.test"})
+
+    def test_date_held_by_one_musician(self):
+        Perf = self.env["elks.musician.performance"]
+        self.lead.action_send_musician_schedule()                       # perf1 + perf2 now "sent"
+        other = self._other_act()
+        with self.assertRaises(ValidationError):
+            Perf.create({"lead_id": other.id, "date": self.perf1.date, "time_start": 18.0})
+        # a special event may share the night
+        special = Perf.create({"lead_id": other.id, "date": self.perf1.date, "time_start": 20.0,
+                               "rate_type": "special", "amount": 300.0})
+        self.assertTrue(special)
+        # a draft on a free date is fine, and a clash is caught when it is sent
+        free = self.perf2.date + timedelta(days=7)
+        mine = Perf.create({"lead_id": other.id, "date": free, "time_start": 18.0})
+        self.assertEqual(mine.state, "draft")
+
+    def test_declined_date_is_free_again(self):
+        Perf = self.env["elks.musician.performance"]
+        self.lead.action_send_musician_schedule()
+        other = self._other_act()
+        self.perf1._elks_respond("decline")
+        taken = Perf.create({"lead_id": other.id, "date": self.perf1.date, "time_start": 18.0})
+        taken.state = "sent"
+        # the first musician changed their mind, but the date has gone to someone else
+        self.assertFalse(self.perf1._elks_respond("confirm"))
+        self.assertEqual(self.perf1.state, "declined")
+
+    def test_send_refuses_clash(self):
+        Perf = self.env["elks.musician.performance"]
+        other = self._other_act()
+        a = Perf.create({"lead_id": other.id, "date": self.perf1.date + timedelta(days=21), "time_start": 18.0})
+        b = Perf.create({"lead_id": self.lead.id, "date": a.date, "time_start": 18.0})     # both drafts
+        other.action_send_musician_schedule()
+        with self.assertRaises(UserError):
+            self.lead.action_send_musician_schedule()
+        self.assertEqual(b.state, "draft")

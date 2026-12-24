@@ -17,7 +17,7 @@ Lewiston Elks Lodge #896 — Musicians Rate Sheet
   Events booking and a draft purchase order. Reminders a week and a day before. Lodge time zone throughout.
 """,
     "category": "Sales/CRM",
-    "version": "19.0.2.2.0",
+    "version": "19.0.2.3.0",
     "author": "Lewiston Elks Lodge #896",
     "license": "LGPL-3",
     "depends": ["crm", "mail", "contacts", "website_crm", "calendar", "purchase", "project", "sale_crm"],
